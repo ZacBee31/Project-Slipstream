@@ -1,6 +1,7 @@
 //
 // Created by zac on 11/25/26.
 //
+#pragma once
 #include "types.h"
 #include <optional>
 #include <vector>

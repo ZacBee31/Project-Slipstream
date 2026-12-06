@@ -13,6 +13,9 @@
 #include <functional>
 #include <string>
 #include <iostream>
+#include <span>
+#include <cstddef>
+#include "types.h"
 
 /*
  * -Milestone 1 is to build the GCMD/1 and GCOE/1 serialisation layer,
@@ -21,26 +24,23 @@
  * -Connects over TCP (UDP can be used for MD client).
  */
 
-class SocketWrapper
+//MDClient->csvparser->structs->encode
+
+
+/*struct QuoteBody
 {
-public: //remember to change int to MdMessage later.
-    virtual ~SocketWrapper() = default;
-    virtual void start(std::function<void(const int&)> on_message) = 0;
-    virtual void stop() = 0;
+    char symbol[12];
+    uint64_t ts_ns;
+    uint32_t bid_qty;
+    uint64_t bid_px;
+    uint32_t ask_qty;
+    uint64_t ask_px;
+};*/
 
-};
-
-class TCPSocketWrapper : public SocketWrapper
-{
-
-
-
-};
+std::span<std::byte> EncodeQuote(QuoteBody& qb, FrameHeader fh);
 
 
-void Parser();
-void Receiver();
-
+FrameHeader ParseData(std::string_view data);
 
 
 

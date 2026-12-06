@@ -62,14 +62,16 @@ Trades OrderBook::MatchOrders()
         auto& [bidPrice, bids] = *bids_.begin();
         auto& [askPrice, asks] = *asks_.begin();
 
-        if(bidPrice <= askPrice) break;
+        if(bidPrice < askPrice) break;
 
-        while(bids.size() || asks.size())
+        while(bids.size() && asks.size())
         {
-            auto& bid = bids.front();
-            auto& ask = asks.front();
+            auto bid = bids.front();
+            auto ask = asks.front();
 
             Quantity quantity = std::min(bid->getRemainingQuantity(), ask->getRemainingQuantity());
+            bid->Fill(quantity);
+            ask->Fill(quantity);
 
             if (bid->IsFilled())
             {
@@ -80,23 +82,23 @@ Trades OrderBook::MatchOrders()
             if (ask->IsFilled())
             {
                 asks.pop_front();
-                orders_.erase(bid->getOrderID());
-            }
-
-            if(bids.empty())
-            {
-                bids_.erase(bidPrice);
-            }
-
-            if(asks.empty())
-            {
-                asks_.erase(askPrice);
+                orders_.erase(ask->getOrderID());
             }
 
             trades.push_back(Trade{TradeInfo{bid->getOrderID(), bid->GetPrice(), quantity},
                                    TradeInfo{ask->getOrderID(), ask->GetPrice(), quantity}});
 
         }
+        if(bids.empty())
+        {
+            bids_.erase(bids_.begin());
+        }
+
+        if(asks.empty())
+        {
+            asks_.erase(asks_.begin());
+        }
+
     }
     if (!bids_.empty())
     {
@@ -106,13 +108,6 @@ Trades OrderBook::MatchOrders()
         {
             CancelOrder(order->getOrderID());
         }
-
-        if(order->GetOrderType() == OrderType::FillAndKill)
-        {
-            CancelOrder(order->getOrderID());
-        }
-
-
 
     }
         return trades;
@@ -132,13 +127,13 @@ Trades OrderBook::AddOrder(OrderPointer order)
     {
         auto& orders = bids_[order->GetPrice()];
         orders.push_back(order);
-        iterator = std::next(orders.begin(), orders.size() - 1);
+        iterator = std::prev(orders.end());
     }
     else
     {
         auto& orders = asks_[order->GetPrice()];
         orders.push_back(order);
-        iterator = std::next(orders.begin(), orders.size() - 1);
+        iterator = std::prev(orders.end());
     }
     orders_.insert({order->getOrderID(), OrderEntry{order, iterator}});
     return MatchOrders();
@@ -148,7 +143,7 @@ void OrderBook::CancelOrder(OrderID orderId)
 {
     if(!orders_.contains(orderId)) return;
 
-    const auto& [order, iterator] = orders_.at(orderId);
+    const auto [order, iterator] = orders_.at(orderId);
     orders_.erase(orderId);
 
     if (order->GetSide() == Side::Sell)
@@ -173,7 +168,7 @@ Trades OrderBook::MatchOrder(OrderModify order)
 {
     if(!orders_.contains(order.getOrderID())) return { }; //would std::optional be better?
 
-    const auto& [existingOrder, _] = orders_.at(order.getOrderID());
+    const auto [existingOrder, _] = orders_.at(order.getOrderID());
     CancelOrder(order.getOrderID());
     return AddOrder(order.ToOrderPointer(existingOrder->GetOrderType()));
 }

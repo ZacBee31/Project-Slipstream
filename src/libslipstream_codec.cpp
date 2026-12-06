@@ -20,3 +20,16 @@
 #include "types.h"
 
 
+
+std::span<std::byte> EncodeQuote(QuoteBody& qb, FrameHeader fh) //maybe std::variant?
+{
+
+
+
+}
+
+int main()
+{
+
+   return 0;
+}

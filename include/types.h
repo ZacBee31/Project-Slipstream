@@ -1,8 +1,10 @@
 //
 // Created by Zac B on 11/13/26.
 //
-#include <cstdint>
 #pragma once
+#include <cstdint>
+
+//#pragma pack(1)
 
 struct FrameHeader
 {
@@ -80,8 +82,6 @@ struct ExecReport
     uint32_t filled_qty;
     int64_t avg_px;
     int8_t reason_code; //0=none,1=risk,2=price,3=size,4=throttle
-
-
 };
 
 using OrderID = uint32_t;   //32 bits should be able to store enough orders

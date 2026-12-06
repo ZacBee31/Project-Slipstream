@@ -10,19 +10,25 @@ add_executable(MDClient
                 src/csvParser.cpp
                 include/csvParser.h
                 src/MappedFile.cpp
-                include/MappedFile.h)
+                include/MappedFile.h
+                include/types.h)
 
+add_library(slipstream_codec
+                include/libslipstream_codec.h
+                src/libslipstream_codec.cpp
+                include/types.h)
 
-add_executable(slipstream
-        include/libslipstream_codec.h
-        src/libslipstream_codec.cpp
-        src/main.cpp
-        include/types.h
-        src/OEClient.cpp
-        src/MappedFile.cpp
-        include/MappedFile.h
-        src/orderbook.cpp
-        include/orderbook.h
-        src/csvParser.cpp
-        include/csvParser.h
-)
+add_library(orderbook
+                src/orderbook.cpp
+                include/orderbook.h)
+
+target_include_directories(orderbook PUBLIC include)
+
+add_executable(orderbook_tests
+                tests/orderbook_tests.cpp)
+target_link_libraries(orderbook_tests PRIVATE orderbook)
+
+add_executable(orderbook_bench
+                bench/orderbook_bench.cpp)
+target_link_libraries(orderbook_bench PRIVATE orderbook)
+

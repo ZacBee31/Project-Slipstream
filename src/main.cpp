@@ -9,14 +9,5 @@
 
 int main()
 {
-    std::cout << "In main" << std::endl;
 
-    OrderBook ob;
-    const OrderID orderid = 1;
-    ob.AddOrder(std::make_shared<Order>(OrderType::GoodTillCancel, orderid, Side::Buy, 100, 10));
-    std::cout << ob.Size() << std::endl;
-
-    ob.CancelOrder(orderid);
-    std::cout << ob.Size() << std::endl;
-    return 0;
 }

@@ -10,23 +10,20 @@
 #include <array>
 #include <string_view>
 #include <thread>
+#include <cstddef>
 #include "csvParser.h"
 #include "MappedFile.h"
+#include "types.h"
 
-static constexpr size_t fields = 9;
+
 using namespace slipstream;
+static constexpr size_t encodedQuoteSize{42};
 
-
-void stripPreamble(std::string_view& data_)
+size_t EncodeQuote(const QuoteBody qb, std::array<std::byte, encodedQuoteSize> &encodedQuote)
 {
-    for (size_t i{0}; i < slipstream::preambleLength; i++)
-    {
-        auto newline = data_.find('\n');
-        std::cout << data_.substr(0, newline) << std::endl;
-        data_ = data_.substr(newline +  1);
-    }
+   encodedQuote = reinterpret_cast<const std::array<std::byte, encodedQuoteSize>&>(qb);
+    return encodedQuote.size();
 }
-
 
 
 int main()
@@ -48,7 +45,6 @@ int main()
 
     std::string_view currLine(data.substr(0, newline_));
     SplitFields<fields>(currLine, fieldOutputs);
-    std::cout << fieldOutputs[0] << std::endl;
     std::chrono::milliseconds currTs = parseTimestamp(fieldOutputs[0]);
     std::chrono::milliseconds prevTs = currTs;
     std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now();
@@ -57,10 +53,21 @@ int main()
     while (!data.empty())
     {
         auto newline_ = data.find('\n');
-        std::string_view currLine(data.substr(0, newline_));
+        currLine = (data.substr(0, newline_));
         SplitFields<fields>(currLine, fieldOutputs);
-        //std::cout << fieldOutputs[0] << std::endl;
         currTs = parseTimestamp(fieldOutputs[0]);
+
+        auto comma = data.find(',');
+        data.remove_prefix(comma);
+
+        if (fieldOutputs.at(1) == "Q")
+        {
+            QuoteBody qb = ParseQuote(fieldOutputs);
+            std::array<std::byte, encodedQuoteSize>encodedQuoteBytes;
+            std::cout << EncodeQuote(qb, encodedQuoteBytes) << std::endl;
+        }
+
+
         deadline += currTs - prevTs;
         std::this_thread::sleep_until(deadline); //this will all have to be refactored.
         prevTs = currTs;
