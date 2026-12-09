@@ -6,6 +6,9 @@
 
 //#pragma pack(1)
 
+static constexpr size_t encodedQuoteSize{ 42 };
+static constexpr size_t headerSize{ 4 };
+
 struct FrameHeader
 {
   uint16_t body_len;

@@ -11,17 +11,11 @@
 #include <system_error>
 #include <sys/stat.h>
 #include <span>
-#include <spanstream>
-#include <functional>
-#include <iterator>
-#include <algorithm>
-#include <array>
-#include <string_view>
-#include <charconv>
 #include "MappedFile.h"
 
-namespace slipstream
-{
+
+
+
     //const std::string Filename = "QandT.csv";
 
 
@@ -89,4 +83,3 @@ namespace slipstream
             .Size = static_cast<size_t>(sb.st_size),
         };
     }
-}

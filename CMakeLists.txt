@@ -32,3 +32,8 @@ add_executable(orderbook_bench
                 bench/orderbook_bench.cpp)
 target_link_libraries(orderbook_bench PRIVATE orderbook)
 
+
+add_executable(codec_tests
+                tests/codec_tests.cpp)
+target_link_libraries(codec_tests PRIVATE slipstream_codec)
+

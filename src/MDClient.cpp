@@ -16,8 +16,7 @@
 #include "types.h"
 
 
-using namespace slipstream;
-static constexpr size_t encodedQuoteSize{42};
+
 
 size_t EncodeQuote(const QuoteBody qb, std::array<std::byte, encodedQuoteSize> &encodedQuote)
 {

@@ -4,8 +4,7 @@
 #include <array>
 #include <iostream>
 #include "types.h"
-namespace slipstream
-{
+
     static constexpr size_t preambleLength{21};
     static constexpr size_t fields = 9;
 
@@ -27,5 +26,6 @@ namespace slipstream
 
     void stripPreamble(std::string_view& data_);
 
-    QuoteBody ParseQuote(std::array<std::string_view, fields>& fields_);
-}
+    std::optional<QuoteBody> ParseQuote(std::array<std::string_view, fields>& fields_);
+
+    int64_t parsePrice(const std::string_view& price);

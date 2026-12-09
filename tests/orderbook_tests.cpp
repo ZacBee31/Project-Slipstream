@@ -1,5 +1,6 @@
 #include <iostream>
 #include "orderbook.h"
+#include "libslipstream_codec.h"
 
 
 int main()

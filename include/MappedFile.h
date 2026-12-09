@@ -8,8 +8,6 @@
 #endif //SLIPSTREAM_MAPPEDFILE_H
 #pragma once
 
-namespace slipstream
-{
     //const std::string Filename = "QandT.csv";
     struct MappedFile{
         struct MappedFileDetails{
@@ -29,4 +27,4 @@ namespace slipstream
     private:
         MappedFileDetails details_;
     };
-}
+

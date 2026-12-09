@@ -6,27 +6,17 @@
 #include "csvParser.h"
 #include "types.h"
 #include <cstring>
+#include <cmath>
+#include <system_error>
+#include<optional>
 
 
-namespace slipstream
-{
 
-    /*template<std::size_t N>
-    std::size_t SplitFields(std::string_view line, std::array<std::string_view, N>& fields)
-    {
-        std::size_t n{0};
-        while (n < N)
-        {
-            const auto comma = line.find(',');
-            fields[n++] = line.substr(0, comma);
-            line = line.substr(comma + 1);
-        }
-        return n;*/
 
 
     void stripPreamble(std::string_view& data_)
     {
-        for (size_t i{0}; i < slipstream::preambleLength; i++)
+        for (size_t i{0}; i < preambleLength; i++)
         {
             auto newline = data_.find('\n');
             std::cout << data_.substr(0, newline) << std::endl;
@@ -64,8 +54,48 @@ namespace slipstream
                std::chrono::minutes{m} +
                std::chrono::seconds{s} + std::chrono::milliseconds{milliseconds};
 
+    }
+
+    bool parsePrice(const std::string_view priceText, uint64_t& price_)
+    {
+
+        const auto dotPoint = priceText.find('.');
+        std::string_view fractional;
+        std::string_view whole;
+
+        if (dotPoint == std::string_view::npos)
+        {
+            fractional = "";
+            whole = priceText;
+        }
+        else
+        {
+            fractional = priceText.substr(dotPoint + 1);
+            whole = priceText.substr(0, dotPoint);
+        }
 
 
+        uint64_t wholeNum{ 0 };
+        auto [ptr, ec] = std::from_chars(whole.data(), whole.data() + whole.size(), wholeNum);
+        if (ec != std::errc{} || ptr != whole.data() + whole.size()) return false;
+
+
+        uint64_t fractionalNum{ 0 };
+        if (fractional != "")
+        {
+            auto [ptr_, ec_] = std::from_chars(fractional.data(), fractional.data() + fractional.size(), fractionalNum);
+            if (ec_ != std::errc{} || ptr_ != fractional.data() + fractional.size()) return false;
+        }
+
+        for (size_t i{fractional.size()}; i < 4; i++)
+        {
+            fractionalNum *= 10;
+        }
+
+        wholeNum *= 10'000;
+        price_ = wholeNum + fractionalNum;
+
+        return true;
     }
 
     //Timestamp,Type,Symbol,BidPrice,BidQty,AskPrice,AskQty,Price,Qty,Aggressor
@@ -78,22 +108,26 @@ namespace slipstream
         uint32_t ask_qty;
         uint64_t ask_px;
     };*/
-    QuoteBody ParseQuote(std::array<std::string_view, fields>& fields_)
+
+    std::optional<QuoteBody> ParseQuote(std::array<std::string_view, fields>& fields_)
     {
         QuoteBody qb{};
-        auto ts = std::chrono::duration_cast<std::chrono::nanoseconds>(parseTimestamp(fields_.at(0))); //since this was computed in main already,
-        uint64_t tsns_ = ts.count();                                                                   //we could just pass that same value in again
-        qb.ts_ns = tsns_;                                                                              //and duration_cast it instead of function call
-        std::memcpy(qb.symbol, fields_[2].data(), fields_[2].size());
-        std::from_chars(fields_[3].data(), fields_[3].data() + fields_[3].size(), qb.bid_px);
-        std::from_chars(fields_[4].data(), fields_[4].data() + fields_[4].size(), qb.bid_qty);
-        std::from_chars(fields_[5].data(), fields_[5].data() + fields_[5].size(), qb.ask_px);
-        std::from_chars(fields_[6].data(), fields_[6].data() + fields_[6].size(), qb.ask_qty);
+        const auto ts = std::chrono::duration_cast<std::chrono::nanoseconds>(parseTimestamp(fields_.at(0)));
+        const uint64_t ts_ns = ts.count();
+        qb.ts_ns = ts_ns;
+
+        std::memcpy(qb.symbol, fields_.at(2).data(), fields_[2].size());
+
+        if(!parsePrice(fields_.at(3), qb.bid_px)) return std::nullopt;
+
+        std::from_chars(fields_.at(4).data(), fields_[4].data() + fields_[4].size(), qb.bid_qty);
+
+        if (!parsePrice(fields_.at(5), qb.ask_px)) return std::nullopt;
+
+        std::from_chars(fields_.at(6).data(), fields_[6].data() + fields_[6].size(), qb.ask_qty);
 
         return qb;
     }
 
-
-}
 
 
