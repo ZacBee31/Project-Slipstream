@@ -13,6 +13,14 @@ add_executable(MDClient
                 include/MappedFile.h
                 include/types.h)
 
+add_executable(OEClient
+            src/OEClient.cpp
+            src/csvParser.cpp
+            include/csvParser.h
+            src/MappedFile.cpp
+            include/MappedFile.h
+            include/types.h)
+
 add_library(slipstream_codec
                 include/libslipstream_codec.h
                 src/libslipstream_codec.cpp

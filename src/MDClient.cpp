@@ -18,13 +18,6 @@
 
 
 
-size_t EncodeQuote(const QuoteBody qb, std::array<std::byte, encodedQuoteSize> &encodedQuote)
-{
-   encodedQuote = reinterpret_cast<const std::array<std::byte, encodedQuoteSize>&>(qb);
-    return encodedQuote.size();
-}
-
-
 int main()
 {
     std::size_t commas{0};
@@ -61,9 +54,8 @@ int main()
 
         if (fieldOutputs.at(1) == "Q")
         {
-            QuoteBody qb = ParseQuote(fieldOutputs);
-            std::array<std::byte, encodedQuoteSize>encodedQuoteBytes;
-            std::cout << EncodeQuote(qb, encodedQuoteBytes) << std::endl;
+            std::optional<QuoteBody> qb = ParseQuote(fieldOutputs);
+            //std::array<std::byte, encodedQuoteSize>encodedQuoteBytes;
         }
 
 

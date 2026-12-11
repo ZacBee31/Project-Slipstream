@@ -3,8 +3,7 @@
 //
 #pragma once
 #include <cstdint>
-
-//#pragma pack(1)
+#pragma pack(push, 1)
 
 static constexpr size_t encodedQuoteSize{ 42 };
 static constexpr size_t headerSize{ 4 };
@@ -86,6 +85,8 @@ struct ExecReport
     int64_t avg_px;
     int8_t reason_code; //0=none,1=risk,2=price,3=size,4=throttle
 };
+
+#pragma pack(pop)
 
 using OrderID = uint32_t;   //32 bits should be able to store enough orders
 using Price = int32_t;      //price can be negative, so it's signed.

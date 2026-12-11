@@ -98,18 +98,7 @@
         return true;
     }
 
-    //Timestamp,Type,Symbol,BidPrice,BidQty,AskPrice,AskQty,Price,Qty,Aggressor
-    /*struct QuoteBody
-    {
-        char symbol[12];
-        uint64_t ts_ns;
-        uint32_t bid_qty;
-        uint64_t bid_px;
-        uint32_t ask_qty;
-        uint64_t ask_px;
-    };*/
-
-    std::optional<QuoteBody> ParseQuote(std::array<std::string_view, fields>& fields_)
+    std::optional<QuoteBody> ParseQuote(const std::array<std::string_view, fields>& fields_)
     {
         QuoteBody qb{};
         const auto ts = std::chrono::duration_cast<std::chrono::nanoseconds>(parseTimestamp(fields_.at(0)));
@@ -127,6 +116,47 @@
         std::from_chars(fields_.at(6).data(), fields_[6].data() + fields_[6].size(), qb.ask_qty);
 
         return qb;
+    }
+
+    //09:30:00.190,T,SYNTH2,,,,,248.53,65,B example trade
+    //Timestamp,Type,Symbol,BidPrice,BidQty,AskPrice,AskQty,Price,Qty,Aggressor
+/*struct TradeBody
+    {
+        char symbol[12];
+        uint64_t ts_ns;
+        uint32_t qty;
+        uint64_t px;
+        char aggressor;
+        int64_t id;
+    };*/
+    std::optional<TradeBody> ParseTrade(const std::array<std::string_view, fields>& fields_)
+    {
+        TradeBody tb{};
+
+        tb.ts_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(parseTimestamp(fields_.at(0))).count();
+        std::memcpy(tb.symbol, fields_.at(2).data(), fields_[2].size());
+
+        uint64_t px{0};
+        if (!parsePrice(fields_.at(7), px)) return std::nullopt;
+        tb.px = px;
+
+        if (fields_.at(9).empty()) return std::nullopt;
+        tb.aggressor = *fields_.at(9).data();
+
+        uint32_t qty{ 0 };
+        auto [_,ec] = std::from_chars(fields_.at(8).data(), fields_[8].data() + fields_[8].size(), qty);
+        tb.qty = qty;
+        if (ec != std::errc()) return std::nullopt;
+
+
+
+        return tb;
+                    //need to finish tests for the codec
+                    //need to study the specs more
+                    //does body_len include the length of the frame?
+                    //finish tradeEncoder
+                    //start and finish decoder
+
     }
 
 

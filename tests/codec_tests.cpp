@@ -8,7 +8,7 @@ int main()
 {
     std::array<std::byte, 10> inputBytes;
     inputBytes[2] = static_cast<std::byte>(0x01);
-    Decoder(inputBytes);
+    DecodeFrame(inputBytes);
 
     return 0;
 }

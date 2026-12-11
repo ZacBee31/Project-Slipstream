@@ -5,10 +5,10 @@
 #include <iostream>
 #include "types.h"
 
-    static constexpr size_t preambleLength{21};
-    static constexpr size_t fields = 9;
+    static constexpr size_t preambleLength{ 21 };
+    static constexpr size_t fields{ 10 };
 
-    template<std::size_t N>
+    template<size_t N>
     std::size_t SplitFields(std::string_view line, std::array<std::string_view, N>& fields)
     {
         std::size_t n{0};
@@ -26,6 +26,8 @@
 
     void stripPreamble(std::string_view& data_);
 
-    std::optional<QuoteBody> ParseQuote(std::array<std::string_view, fields>& fields_);
+    std::optional<QuoteBody> ParseQuote(const std::array<std::string_view, fields>& fields_);
+
+    std::optional<TradeBody> ParseTrade(const std::array<std::string_view, fields>& fields_);
 
     int64_t parsePrice(const std::string_view& price);

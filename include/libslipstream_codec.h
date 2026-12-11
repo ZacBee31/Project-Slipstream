@@ -30,7 +30,7 @@
 
     std::span<std::byte> EncodeQuote(QuoteBody& qb, FrameHeader fh);
 
-    std::variant<QuoteBody, TradeBody, SessionControlBody, HeartbeatBody> Decoder(const std::span<const std::byte> bytes);
+    std::variant<QuoteBody, TradeBody, SessionControlBody, HeartbeatBody> DecodeFrame(const std::span<const std::byte> bytes);
 
     size_t EncodeQuote(const QuoteBody& qb, std::span<std::byte> buf);
 

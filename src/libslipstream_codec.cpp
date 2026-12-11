@@ -5,6 +5,8 @@
 
 #include <iostream>
 #include "libslipstream_codec.h"
+
+#include <cstring>
 #include <memory>
 #include "types.h"
 #include <variant>
@@ -13,6 +15,9 @@
 
 
     using returnedFrame = std::variant<QuoteBody, TradeBody, SessionControlBody, HeartbeatBody>;
+    constexpr uint16_t fhSize{4};
+    constexpr uint8_t msgType{1};
+    constexpr uint8_t version{1};
 
     //need decode function
     //need to move encode quote function here
@@ -20,11 +25,10 @@
 
     returnedFrame DecodeFrame(const std::span<const std::byte> bytes)
     {
-
         switch (bytes[2])
         {
         case static_cast<std::byte>(0x01):
-                std::cout << "is a quote" << std::endl;
+            std::cout << "is a quote" << std::endl;
             return QuoteBody();
             break;
         case static_cast<std::byte>(0x10):
@@ -34,6 +38,16 @@
             std::cout << "is a heartbeat" << std::endl;
             break;
         }
+    }
+
+    size_t EncodeQuote(const QuoteBody& qb, std::span<std::byte> buf)
+    {
+        FrameHeader fh{sizeof(QuoteBody), msgType, version};
+        std::memcpy(buf.data(), &fh, sizeof(fh));
+        std::memcpy(buf.data() + sizeof(fh), &qb, sizeof(qb));
+
+        return sizeof(fh) + sizeof(qb);
+    }
         /*
             struct FrameHeader
             {
@@ -57,27 +71,6 @@
         //might be worth reordering to remove some padding
 
 
-
-    }
-
-    size_t EncodeQuote(const QuoteBody& qb, std::span<std::byte> buf)
-    {
-
-
-        return 0;
-    }
-
-
-    int main()
-    {
-        std::array<std::byte, 10> inputBytes;
-        inputBytes[2] = static_cast<std::byte>(0x01);
-        Decoder(inputBytes);
-
-
-
-        return 0;
-    }
 
 
 
