@@ -73,7 +73,7 @@ int main()
             std::cout << "Timestamp: " << tb->ts_ns << std::endl;
             std::cout << "Aggressor: " << tb->aggressor << std::endl;
             std::cout << "Symbol: " << tb->symbol << std::endl;
-            std::cout << std::endl;
+            std::cout << std::endl; //should use std::format here
 
         }
 
