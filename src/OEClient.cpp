@@ -55,7 +55,7 @@ int main()
 
         if (fieldOutputs.at(1) == "T")
         {
-            tradesCounted++;
+            tradesCounted++; //any more sophisticated method for tradeID?
             tb = ParseTrade(fieldOutputs);
             if (!tb)
             {

@@ -13,7 +13,6 @@
 
 
 
-
     void stripPreamble(std::string_view& data_)
     {
         for (size_t i{0}; i < preambleLength; i++)
@@ -81,7 +80,7 @@
 
 
         uint64_t fractionalNum{ 0 };
-        if (fractional != "")
+        if (fractional.empty())
         {
             auto [ptr_, ec_] = std::from_chars(fractional.data(), fractional.data() + fractional.size(), fractionalNum);
             if (ec_ != std::errc{} || ptr_ != fractional.data() + fractional.size()) return false;
@@ -102,7 +101,7 @@
     {
         QuoteBody qb{};
         const auto ts = std::chrono::duration_cast<std::chrono::nanoseconds>(parseTimestamp(fields_.at(0)));
-        const uint64_t ts_ns = ts.count();
+        const uint64_t ts_ns = ts.count(); //might not be able to bind to packed structs
         qb.ts_ns = ts_ns;
 
         std::memcpy(qb.symbol, fields_.at(2).data(), fields_[2].size());
@@ -153,7 +152,6 @@
         return tb;
                     //need to finish tests for the codec
                     //need to study the specs more
-                    //does body_len include the length of the frame?
                     //finish tradeEncoder
                     //start and finish decoder
 

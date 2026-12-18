@@ -5,7 +5,7 @@
 #include <cstdint>
 #pragma pack(push, 1)
 
-static constexpr size_t encodedQuoteSize{ 42 };
+static constexpr size_t encodedQuoteSize{ 44 };
 static constexpr size_t headerSize{ 4 };
 
 struct FrameHeader
@@ -85,6 +85,14 @@ struct ExecReport
     int64_t avg_px;
     int8_t reason_code; //0=none,1=risk,2=price,3=size,4=throttle
 };
+
+static_assert(sizeof(FrameHeader)        == 4);
+static_assert(sizeof(QuoteBody)          == 44);
+static_assert(sizeof(TradeBody)          == 41);
+static_assert(sizeof(HeartbeatBody)      == 8);
+static_assert(sizeof(SessionControlBody) == 9);
+static_assert(sizeof(NewOrder)           == 50);
+static_assert(sizeof(ExecReport)         == 30);
 
 #pragma pack(pop)
 
