@@ -30,4 +30,4 @@
 
     std::optional<TradeBody> ParseTrade(const std::array<std::string_view, fields>& fields_);
 
-    int64_t parsePrice(const std::string_view& price);
+    bool parsePrice(const std::string_view price, uint64_t& price_);

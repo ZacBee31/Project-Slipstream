@@ -41,7 +41,8 @@ add_executable(orderbook_bench
 target_link_libraries(orderbook_bench PRIVATE orderbook)
 
 
-add_executable(codec_tests
-                tests/codec_tests.cpp)
-target_link_libraries(codec_tests PRIVATE slipstream_codec)
+add_executable(codec_and_parser_tests
+                tests/codec_and_parser_tests.cpp
+                src/csvParser.cpp)
+target_link_libraries(codec_and_parser_tests PRIVATE slipstream_codec)
 

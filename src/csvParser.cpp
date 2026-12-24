@@ -18,7 +18,7 @@
         for (size_t i{0}; i < preambleLength; i++)
         {
             auto newline = data_.find('\n');
-            std::cout << data_.substr(0, newline) << std::endl;
+            //std::cout << data_.substr(0, newline) << std::endl;
             data_ = data_.substr(newline +  1);
         }
     }
@@ -80,7 +80,7 @@
 
 
         uint64_t fractionalNum{ 0 };
-        if (fractional.empty())
+        if (!fractional.empty())
         {
             auto [ptr_, ec_] = std::from_chars(fractional.data(), fractional.data() + fractional.size(), fractionalNum);
             if (ec_ != std::errc{} || ptr_ != fractional.data() + fractional.size()) return false;
@@ -117,17 +117,6 @@
         return qb;
     }
 
-    //09:30:00.190,T,SYNTH2,,,,,248.53,65,B example trade
-    //Timestamp,Type,Symbol,BidPrice,BidQty,AskPrice,AskQty,Price,Qty,Aggressor
-/*struct TradeBody
-    {
-        char symbol[12];
-        uint64_t ts_ns;
-        uint32_t qty;
-        uint64_t px;
-        char aggressor;
-        int64_t id;
-    };*/
     std::optional<TradeBody> ParseTrade(const std::array<std::string_view, fields>& fields_)
     {
         TradeBody tb{};

@@ -17,7 +17,7 @@
 
 //MDClient->csvparser->structs->encode
 
-    std::span<std::byte> EncodeQuote(QuoteBody& qb, FrameHeader fh);
+    //std::span<std::byte> EncodeQuote(QuoteBody& qb, FrameHeader fh);
 
     size_t EncodeQuote(const QuoteBody& qb, std::span<std::byte> buf);
 
@@ -27,11 +27,12 @@
     //potentially pass the message type as a template argument?
     class FrameBuffer
     {
-    private:
         std::vector<std::byte> buf_; //this allocates! change to different data structure later
         size_t currFrameSize{};
 
+
     public:
+
         void appendBytes(std::span<const std::byte> inputBytes);
         std::span<const std::byte> getFrame();
         void popFrame();

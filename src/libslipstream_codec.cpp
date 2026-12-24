@@ -14,9 +14,9 @@
 #include "orderbook.h"
 
 
-static constexpr uint16_t fhSize{sizeof(FrameHeader)};
-    static constexpr uint8_t quoteType{0x01};
-    static constexpr uint8_t tradeType{0x02};
+    static constexpr uint16_t fhSize{sizeof(FrameHeader)};
+    static constexpr uint8_t quoteType{1};
+    static constexpr uint8_t tradeType{2};
     static constexpr uint8_t version{1};
 
 
@@ -25,7 +25,6 @@ static constexpr uint16_t fhSize{sizeof(FrameHeader)};
     {
         if (bytes.size() < headerSize)
         {
-            std::cout << "Received bytes smaller than header size" << std::endl;
             return std::monostate{};
         }
 
@@ -90,18 +89,20 @@ static constexpr uint16_t fhSize{sizeof(FrameHeader)};
             return {};
         }
 
+        FrameHeader fh{};
+        std::memcpy(&fh, buf_.data(), headerSize);
+
         size_t body_len = std::to_integer<size_t>(buf_[0]) | (std::to_integer<size_t>(buf_[1]) << 8);
 
-        currFrameSize = + headerSize + body_len;
+        currFrameSize = headerSize + body_len;
 
         if (buf_.size() < currFrameSize)
         {
-            std::cout << "" << std::endl;
             return {};
         }
 
         return std::span(buf_).first(currFrameSize); //returns a span, so if the data is popped before it is used
-                                                 //then this will be a dangling pointer
+                                                     //then this will be a dangling pointer
 
     }
 
